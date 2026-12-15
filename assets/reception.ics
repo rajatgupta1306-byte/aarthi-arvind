@@ -5,16 +5,16 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:aarthi-arvind-evening-20270122
-DTSTAMP:20261215T094500Z
+DTSTAMP:20261215T113000Z
 DTSTART:20270122T133000Z
 DTEND:20270122T173000Z
-SUMMARY:Aarthi & Arvind - Happily Ever After Party
-LOCATION:Montieth 1 & 2\, Radisson Blu Hotel Chennai City Centre\, Egmore\, Chennai
-DESCRIPTION:Good food\, music & great company from 7 pm onwards
+SUMMARY:Arvind & Aarthi - A Celebration of Togetherness
+LOCATION:Monteith Hall 1 & 2\, Radisson Blu Hotel Chennai City Centre\, Egmore\, Chennai
+DESCRIPTION:A special evening with our dearest family and friends\, from 7 pm onwards
 BEGIN:VALARM
 TRIGGER:-PT3H
 ACTION:DISPLAY
-DESCRIPTION:Aarthi & Arvind - party today at 7 pm
+DESCRIPTION:Arvind & Aarthi - today at 7 pm
 END:VALARM
 END:VEVENT
 END:VCALENDAR
