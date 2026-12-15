@@ -175,6 +175,7 @@
     </section>
   </div>
 
+  <audio id="bgm" src="assets/music.mp3" loop preload="auto" playsinline></audio>
   <button class="music" id="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="#84403c" stroke-width="1.6"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg></button>
 
   <div class="env" id="env">
@@ -249,82 +250,27 @@ tick(); setInterval(tick, 1000);
          cal.target = '_blank'; cal.rel = 'noopener'; }
 })();
 
-/* ================= music: soft shehnai (raga Yaman) over a gentle sur drone, looping ================= */
-let ac, musicOn = false, loopT;
-const SA = 293.66, VOL = .16;
-const RATIO = { "N_": 15 / 16, S: 1, R: 9 / 8, G: 5 / 4, M: 45 / 32, P: 3 / 2, D: 5 / 3, N: 15 / 8, "S'": 2 };
-// [swara, beats]: unhurried phrases, joined with meend (glides) like a shehnai
-const TUNE = [['N_', 1], ['R', 1], ['G', 2.5], ['R', .5], ['S', 2], ['G', 1], ['M', 1], ['P', 3], ['M', .5], ['G', .5], ['R', 1], ['S', 2.5],
-              ['P', 1], ['D', 1], ['N', 1], ["S'", 3], ['N', .5], ['D', .5], ['P', 1.5], ['M', .5], ['G', 1], ['R', 1], ['S', 4]];
-function buildVoice() {
-  // reed tone: saw + square, nasal formants, soft breath
-  const v = { out: ac.createGain() }; v.out.gain.value = 0;
-  v.o1 = ac.createOscillator(); v.o1.type = 'sawtooth';
-  v.o2 = ac.createOscillator(); v.o2.type = 'square'; v.o2.detune.value = 4;
-  const g2 = ac.createGain(); g2.gain.value = .35;
-  const lfo = ac.createOscillator(), lfoG = ac.createGain(); lfo.frequency.value = 5.2; lfoG.gain.value = 0; v.vib = lfoG;
-  lfo.connect(lfoG); lfoG.connect(v.o1.frequency); lfoG.connect(v.o2.frequency);
-  const mix = ac.createGain(); v.o1.connect(mix); v.o2.connect(g2); g2.connect(mix);
-  const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 280; mix.connect(hp);
-  const sum = ac.createGain(); sum.gain.value = .5;
-  [[720, 5, 1], [1350, 7, .8], [2600, 8, .35]].forEach(([f, q, g]) => {
-    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
-    const gg = ac.createGain(); gg.gain.value = g; hp.connect(bp); bp.connect(gg); gg.connect(sum);
-  });
-  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; sum.connect(lp); lp.connect(v.out);
-  const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  const ns = ac.createBufferSource(); ns.buffer = nb; ns.loop = true; const nbp = ac.createBiquadFilter(); nbp.type = 'bandpass'; nbp.frequency.value = 1800; nbp.Q.value = 1.5;
-  const ng = ac.createGain(); ng.gain.value = .018; ns.connect(nbp); nbp.connect(ng); ng.connect(v.out);
-  v.o1.start(); v.o2.start(); lfo.start(); ns.start();
-  v.out.connect(ac.master);
-  return v;
-}
-function buildDrone() {
-  // soft sur: Sa and Pa, sine + gentle triangle, slowly breathing
-  const g = ac.createGain(); g.gain.value = 0; g.connect(ac.master);
-  [[SA / 2, 'sine', .5], [SA / 2 * 1.5, 'sine', .3], [SA, 'triangle', .12]].forEach(([f, t, a]) => {
-    const o = ac.createOscillator(), og = ac.createGain(); o.type = t; o.frequency.value = f; og.gain.value = a; o.connect(og); og.connect(g); o.start();
-  });
-  const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = .12; lg.gain.value = .04; lfo.connect(lg); lg.connect(g.gain); lfo.start();
-  return g;
-}
-let voice, drone;
-function phrase() {
-  if (!musicOn) return;
-  const beat = .62; let t = ac.currentTime + .15;
-  const f0 = voice.o1.frequency, f1 = voice.o2.frequency, amp = voice.out.gain, vib = voice.vib.gain;
-  amp.cancelScheduledValues(t); amp.setValueAtTime(amp.value, t);
-  amp.linearRampToValueAtTime(.55, t + .6);                       // breath in
-  TUNE.forEach(([sw, b], i) => {
-    const f = SA * RATIO[sw], d = b * beat;
-    f0.setTargetAtTime(f, t, .07); f1.setTargetAtTime(f, t, .07);  // meend into each note
-    vib.setValueAtTime(0, t); vib.linearRampToValueAtTime(f * .006, t + Math.min(d, .5));   // vibrato blooms on held notes
-    if (b >= 2) { amp.setTargetAtTime(.62, t, .3); amp.setTargetAtTime(.5, t + d * .7, .3); }
-    t += d;
-  });
-  amp.setTargetAtTime(0, t - .4, .35);                             // let the phrase breathe out
-  loopT = setTimeout(phrase, (t - ac.currentTime + 2.2) * 1000);
-}
+/* ================= music: the chosen track, soft and looping (gain via Web Audio so iPhone fades too) ================= */
+let ac, gainN, musicOn = false;
+const VOL = .6;
 function startAudio() {
   try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    if (!ac.master) {
-      ac.master = ac.createGain(); ac.master.gain.value = 0;
-      const rv = ac.createConvolver(), len = ac.sampleRate * 3.2, buf = ac.createBuffer(2, len, ac.sampleRate);
-      for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
-      rv.buffer = buf; const wet = ac.createGain(); wet.gain.value = .45; ac.master.connect(ac.destination); ac.master.connect(rv); rv.connect(wet); wet.connect(ac.destination);
-      voice = buildVoice(); drone = buildDrone();
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ac.createMediaElementSource(bgm); gainN = ac.createGain(); gainN.gain.value = 0;
+      src.connect(gainN); gainN.connect(ac.destination);
     }
-    ac.resume(); musicOn = true; music.classList.add('show'); music.classList.remove('off');
-    ac.master.gain.setTargetAtTime(VOL, ac.currentTime, 1.5);      // gentle fade in, kept soft
-    drone.gain.setTargetAtTime(.5, ac.currentTime, 2);
-    clearTimeout(loopT); loopT = setTimeout(phrase, 1800);
-  } catch (e) {}
+    ac.resume(); bgm.play().catch(() => {});
+    gainN.gain.cancelScheduledValues(ac.currentTime); gainN.gain.setTargetAtTime(VOL, ac.currentTime, 1.2);   // gentle fade in
+    musicOn = true; music.classList.add('show'); music.classList.remove('off');
+  } catch (e) { bgm.volume = .5; bgm.play().catch(() => {}); musicOn = true; music.classList.add('show'); }
 }
-music.addEventListener('click', () => {
-  if (musicOn) { musicOn = false; clearTimeout(loopT); ac.master.gain.setTargetAtTime(0, ac.currentTime, .3); music.classList.add('off'); }
-  else startAudio();
-});
+function stopAudio() {
+  musicOn = false; music.classList.add('off');
+  if (gainN) { gainN.gain.setTargetAtTime(0, ac.currentTime, .25); setTimeout(() => { if (!musicOn) bgm.pause(); }, 900); } else bgm.pause();
+}
+music.addEventListener('click', () => musicOn ? stopAudio() : startAudio());
+document.addEventListener('visibilitychange', () => { if (document.hidden && musicOn) bgm.pause(); else if (!document.hidden && musicOn) bgm.play().catch(() => {}); });
 </script>
 </body>
 </html>
