@@ -160,13 +160,14 @@
     </section>
 
     <section id="s4">
-      <div class="bg couple"></div>
+      <div class="bg card"></div>
       <div class="inner">
         <p class="heading rv d1" style="font-size:15px">THE COUNTDOWN BEGINS</p>
         <div class="count rv d2"><div><b id="cd">0</b><span>DAYS</span></div><div><b id="ch">0</b><span>HRS</span></div><div><b id="cm">0</b><span>MINS</span></div><div><b id="cs">0</b><span>SECS</span></div></div>
         <div class="rule rv d3"><i></i><b></b><i></i></div>
         <p class="rv d3" style="font-style:italic;font-weight:600;font-size:27px;line-height:1.25;color:var(--wine)">We look forward to<br>celebrating with you</p>
-        <p class="caps rv d4" style="margin-top:12px;font-size:12.5px;color:var(--gold)">Aarthi &amp; Arvind</p>
+        <img class="rv d4" src="assets/seal.png" alt="" style="width:96px;margin-top:22px;filter:drop-shadow(0 5px 7px rgba(60,10,15,.3))">
+        <p class="caps rv d5" style="margin-top:12px;font-size:12.5px;color:var(--gold)">Aarthi &amp; Arvind</p>
       </div>
     </section>
   </div>
@@ -236,76 +237,90 @@ function tick() { let d = Math.max(0, target - Date.now()); const dd = Math.floo
   cd.textContent = dd; ch.textContent = hh; cm.textContent = mm; cs.textContent = String(Math.floor(d / 1e3)).padStart(2, '0'); }
 tick(); setInterval(tick, 1000);
 
-cal.addEventListener('click', e => {
-  e.preventDefault();
+(() => {
   const title = 'Wedding Reception – Aarthi Lavanya & Dr. Arvind', loc = 'Montieth 1 & 2, Radisson Blu Hotel Chennai City Centre, Egmore, Chennai';
-  if (/iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && 'ontouchend' in document)) {
-    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'DTSTART:20270122T133000Z', 'DTEND:20270122T173000Z', 'SUMMARY:' + title, 'LOCATION:' + loc.replace(/,/g, '\\,'), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-    const a = document.createElement('a'); a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics); a.download = 'reception.ics'; a.click();
-  } else window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title) + '&dates=20270122T133000Z/20270122T173000Z&location=' + encodeURIComponent(loc), '_blank');
-});
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (apple) { cal.href = 'assets/reception.ics'; }          // iOS opens .ics straight into Calendar ("Add All")
+  else { cal.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title) +
+           '&dates=20270122T133000Z/20270122T173000Z&details=' + encodeURIComponent('Evening reception from 7 pm onwards') + '&location=' + encodeURIComponent(loc);
+         cal.target = '_blank'; cal.rel = 'noopener'; }
+})();
 
-/* ================= music: Karplus-Strong veena over a plucked tanpura (raga Mohanam) ================= */
-let ac, musicOn = false, loopT, droneT;
-const cache = {};
-function ksBuffer(f, dur, bright, decay) {        // physically-modelled plucked string
-  const key = [f.toFixed(2), dur, bright, decay].join('|'); if (cache[key]) return cache[key];
-  const sr = ac.sampleRate, n = Math.floor(sr * dur), buf = ac.createBuffer(1, n, sr), d = buf.getChannelData(0);
-  const P = Math.max(2, Math.round(sr / f)), ring = new Float32Array(P);
-  for (let i = 0; i < P; i++) ring[i] = (Math.random() * 2 - 1) * (1 - bright * Math.random());
-  let idx = 0, prev = 0;
-  for (let i = 0; i < n; i++) {
-    const cur = ring[idx], nxt = ring[(idx + 1) % P];
-    ring[idx] = decay * (cur * .5 + nxt * .5);
-    d[i] = cur + .35 * (cur - prev); prev = cur;          // a little buzz, like the veena's jawari bridge
-    idx = (idx + 1) % P;
-  }
-  return cache[key] = buf;
-}
-function veena(f, t, g, slide = 0) {
-  const src = ac.createBufferSource(); src.buffer = ksBuffer(f, 3.2, .3, .9965);
-  if (slide) { src.playbackRate.setValueAtTime(Math.pow(2, slide / 12), t); src.playbackRate.exponentialRampToValueAtTime(1, t + .16); }  // gamaka slide into the note
-  const body = ac.createBiquadFilter(); body.type = 'peaking'; body.frequency.value = 260; body.Q.value = 1.2; body.gain.value = 6;
-  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600;
-  const v = ac.createGain(); v.gain.value = g;
-  src.connect(body); body.connect(lp); lp.connect(v); v.connect(ac.master); src.start(t);
-}
-function tanpuraCycle() {                      // Pa – Sa' – Sa' – Sa, slow and soft
-  if (!musicOn) return;
-  const sa = 146.83, t0 = ac.currentTime + .05;
-  [[sa * 1.5 / 2, 0], [sa, 1.1], [sa, 2.2], [sa / 2, 3.3]].forEach(([f, dt]) => {
-    const src = ac.createBufferSource(); src.buffer = ksBuffer(f, 4.5, .1, .9993);
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
-    const v = ac.createGain(); v.gain.value = .07; src.connect(lp); lp.connect(v); v.connect(ac.master); src.start(t0 + dt);
+/* ================= music: soft shehnai (raga Yaman) over a gentle sur drone, looping ================= */
+let ac, musicOn = false, loopT;
+const SA = 293.66, VOL = .16;
+const RATIO = { "N_": 15 / 16, S: 1, R: 9 / 8, G: 5 / 4, M: 45 / 32, P: 3 / 2, D: 5 / 3, N: 15 / 8, "S'": 2 };
+// [swara, beats]: unhurried phrases, joined with meend (glides) like a shehnai
+const TUNE = [['N_', 1], ['R', 1], ['G', 2.5], ['R', .5], ['S', 2], ['G', 1], ['M', 1], ['P', 3], ['M', .5], ['G', .5], ['R', 1], ['S', 2.5],
+              ['P', 1], ['D', 1], ['N', 1], ["S'", 3], ['N', .5], ['D', .5], ['P', 1.5], ['M', .5], ['G', 1], ['R', 1], ['S', 4]];
+function buildVoice() {
+  // reed tone: saw + square, nasal formants, soft breath
+  const v = { out: ac.createGain() }; v.out.gain.value = 0;
+  v.o1 = ac.createOscillator(); v.o1.type = 'sawtooth';
+  v.o2 = ac.createOscillator(); v.o2.type = 'square'; v.o2.detune.value = 4;
+  const g2 = ac.createGain(); g2.gain.value = .35;
+  const lfo = ac.createOscillator(), lfoG = ac.createGain(); lfo.frequency.value = 5.2; lfoG.gain.value = 0; v.vib = lfoG;
+  lfo.connect(lfoG); lfoG.connect(v.o1.frequency); lfoG.connect(v.o2.frequency);
+  const mix = ac.createGain(); v.o1.connect(mix); v.o2.connect(g2); g2.connect(mix);
+  const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 280; mix.connect(hp);
+  const sum = ac.createGain(); sum.gain.value = .5;
+  [[720, 5, 1], [1350, 7, .8], [2600, 8, .35]].forEach(([f, q, g]) => {
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+    const gg = ac.createGain(); gg.gain.value = g; hp.connect(bp); bp.connect(gg); gg.connect(sum);
   });
-  droneT = setTimeout(tanpuraCycle, 4400);
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; sum.connect(lp); lp.connect(v.out);
+  const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const ns = ac.createBufferSource(); ns.buffer = nb; ns.loop = true; const nbp = ac.createBiquadFilter(); nbp.type = 'bandpass'; nbp.frequency.value = 1800; nbp.Q.value = 1.5;
+  const ng = ac.createGain(); ng.gain.value = .018; ns.connect(nbp); nbp.connect(ng); ng.connect(v.out);
+  v.o1.start(); v.o2.start(); lfo.start(); ns.start();
+  v.out.connect(ac.master);
+  return v;
 }
+function buildDrone() {
+  // soft sur: Sa and Pa, sine + gentle triangle, slowly breathing
+  const g = ac.createGain(); g.gain.value = 0; g.connect(ac.master);
+  [[SA / 2, 'sine', .5], [SA / 2 * 1.5, 'sine', .3], [SA, 'triangle', .12]].forEach(([f, t, a]) => {
+    const o = ac.createOscillator(), og = ac.createGain(); o.type = t; o.frequency.value = f; og.gain.value = a; o.connect(og); og.connect(g); o.start();
+  });
+  const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = .12; lg.gain.value = .04; lfo.connect(lg); lg.connect(g.gain); lfo.start();
+  return g;
+}
+let voice, drone;
 function phrase() {
   if (!musicOn) return;
-  const sa = 293.66, sc = { S: 1, R: 9 / 8, G: 5 / 4, P: 3 / 2, D: 5 / 3, "S'": 2, "R'": 9 / 4 };
-  const tune = [['S', 1], ['R', .5], ['G', 1.5, -1], ['P', 1], ['G', .5], ['R', .5], ['S', 2],
-                ['G', .5], ['P', .5], ['D', 1.5, -2], ['P', .5], ['D', .5], ["S'", 2, -2], ['D', .5], ['P', .5], ['G', 1, -1], ['R', .5], ['G', .5], ['P', 2],
-                ["S'", 1], ["R'", .5], ["S'", .5], ['D', 1, -1], ['P', 1], ['G', .5], ['R', .5], ['S', 2.5]];
-  const beat = .5; let t = ac.currentTime + .1;
-  tune.forEach(([sw, b, sl]) => { veena(sa * sc[sw], t, .5, sl || 0); t += b * beat; });
-  loopT = setTimeout(phrase, (t - ac.currentTime + 1.5) * 1000);
+  const beat = .62; let t = ac.currentTime + .15;
+  const f0 = voice.o1.frequency, f1 = voice.o2.frequency, amp = voice.out.gain, vib = voice.vib.gain;
+  amp.cancelScheduledValues(t); amp.setValueAtTime(amp.value, t);
+  amp.linearRampToValueAtTime(.55, t + .6);                       // breath in
+  TUNE.forEach(([sw, b], i) => {
+    const f = SA * RATIO[sw], d = b * beat;
+    f0.setTargetAtTime(f, t, .07); f1.setTargetAtTime(f, t, .07);  // meend into each note
+    vib.setValueAtTime(0, t); vib.linearRampToValueAtTime(f * .006, t + Math.min(d, .5));   // vibrato blooms on held notes
+    if (b >= 2) { amp.setTargetAtTime(.62, t, .3); amp.setTargetAtTime(.5, t + d * .7, .3); }
+    t += d;
+  });
+  amp.setTargetAtTime(0, t - .4, .35);                             // let the phrase breathe out
+  loopT = setTimeout(phrase, (t - ac.currentTime + 2.2) * 1000);
 }
 function startAudio() {
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     if (!ac.master) {
-      ac.master = ac.createGain(); ac.master.gain.value = .5;
-      const rv = ac.createConvolver(), len = ac.sampleRate * 2.8, buf = ac.createBuffer(2, len, ac.sampleRate);
-      for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
-      rv.buffer = buf; const wet = ac.createGain(); wet.gain.value = .3; ac.master.connect(ac.destination); ac.master.connect(rv); rv.connect(wet); wet.connect(ac.destination);
+      ac.master = ac.createGain(); ac.master.gain.value = 0;
+      const rv = ac.createConvolver(), len = ac.sampleRate * 3.2, buf = ac.createBuffer(2, len, ac.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+      rv.buffer = buf; const wet = ac.createGain(); wet.gain.value = .45; ac.master.connect(ac.destination); ac.master.connect(rv); rv.connect(wet); wet.connect(ac.destination);
+      voice = buildVoice(); drone = buildDrone();
     }
     ac.resume(); musicOn = true; music.classList.add('show'); music.classList.remove('off');
-    setTimeout(tanpuraCycle, 900); setTimeout(phrase, 2600);
+    ac.master.gain.setTargetAtTime(VOL, ac.currentTime, 1.5);      // gentle fade in, kept soft
+    drone.gain.setTargetAtTime(.5, ac.currentTime, 2);
+    clearTimeout(loopT); loopT = setTimeout(phrase, 1800);
   } catch (e) {}
 }
 music.addEventListener('click', () => {
-  if (musicOn) { musicOn = false; clearTimeout(loopT); clearTimeout(droneT); ac.master.gain.setTargetAtTime(0, ac.currentTime, .25); music.classList.add('off'); }
-  else { musicOn = true; ac.master.gain.setTargetAtTime(.5, ac.currentTime, .2); music.classList.remove('off'); tanpuraCycle(); phrase(); }
+  if (musicOn) { musicOn = false; clearTimeout(loopT); ac.master.gain.setTargetAtTime(0, ac.currentTime, .3); music.classList.add('off'); }
+  else startAudio();
 });
 </script>
 </body>
