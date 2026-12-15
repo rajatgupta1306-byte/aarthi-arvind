@@ -4,17 +4,17 @@ PRODID:-//Aarthi Arvind//Invite//EN
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
-UID:aarthi-arvind-reception-20270122
-DTSTAMP:20261215T000000Z
+UID:aarthi-arvind-evening-20270122
+DTSTAMP:20261215T094500Z
 DTSTART:20270122T133000Z
 DTEND:20270122T173000Z
-SUMMARY:Wedding Reception - Aarthi Lavanya & Dr. Arvind
+SUMMARY:Aarthi & Arvind - Happily Ever After Party
 LOCATION:Montieth 1 & 2\, Radisson Blu Hotel Chennai City Centre\, Egmore\, Chennai
-DESCRIPTION:Evening reception from 7 pm onwards
+DESCRIPTION:Good food\, music & great company from 7 pm onwards
 BEGIN:VALARM
 TRIGGER:-PT3H
 ACTION:DISPLAY
-DESCRIPTION:Aarthi & Arvind reception today at 7 pm
+DESCRIPTION:Aarthi & Arvind - party today at 7 pm
 END:VALARM
 END:VEVENT
 END:VCALENDAR
