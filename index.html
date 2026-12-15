@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Arvind & Aarthi</title>
+<title>Aarthi & Arvind</title>
 <meta name="description" content="A Celebration of Togetherness · Friday, 22 January 2027 · 7 pm onwards · Radisson Blu, Egmore">
-<meta property="og:title" content="Arvind & Aarthi · A Celebration of Togetherness">
+<meta property="og:title" content="Aarthi & Arvind · A Celebration of Togetherness">
 <meta property="og:description" content="Friday, 22 January 2027 · 7 pm onwards · Radisson Blu Hotel, Egmore">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rajatgupta1306-byte.github.io/aarthi-arvind/">
@@ -34,16 +34,17 @@
   .inner { position: absolute; left: var(--l); right: var(--r); top: var(--t); bottom: var(--b);
            display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 
-  .ganesha { width: 60px; height: auto; mix-blend-mode: multiply; flex: none; margin-top: 4px; }
+  .ganesha { position: absolute; top: -10px; left: 50%; width: 60px; margin-left: -30px; height: auto; mix-blend-mode: multiply; }
   /* every page: Pillaiyar pinned at the top of the arch, content groups spread evenly below */
-  .inner.split { justify-content: flex-start; }
-  .block { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 6px 0 4px; }
+  .inner.split { justify-content: flex-start; padding-top: 62px; }
+  .block { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 0 0 4px; }
+  .block.top { justify-content: space-between; padding: 6px 0 14px; }
   .grp { display: flex; flex-direction: column; align-items: center; width: 100%; }
   .grp .rule { margin: 10px 0; }
   .caps { font-family: 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; font-size: 11.5px; line-height: 1.75; color: var(--wine2); }
   .lead { font-style: italic; font-weight: 500; font-size: 19px; line-height: 1.4; color: var(--wine2); }
-  .event { font-family: 'Cinzel'; font-weight: 600; font-size: 15px; line-height: 1.55; letter-spacing: .14em; color: var(--wine); margin-top: 6px; }
-  .name { white-space: nowrap; font-family: 'Cormorant Garamond'; font-weight: 600; font-size: clamp(30px, 9.6vw, 46px); line-height: 1.05; color: var(--wine); letter-spacing: .01em; }
+  .event { font-family: 'Cinzel'; font-weight: 600; font-size: 20px; line-height: 1.45; letter-spacing: .12em; color: var(--wine); margin-top: 0; }
+  .name { white-space: nowrap; font-family: 'Cormorant Garamond'; font-weight: 600; font-size: clamp(40px, 13.5vw, 56px); line-height: 1.05; color: var(--wine); letter-spacing: .01em; }
   .amp { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 500; font-size: 34px; line-height: 1.1; color: var(--gold); }
   .rule { display: flex; align-items: center; gap: 8px; margin: 14px 0; }
   .rule i { width: 46px; height: 1px; background: var(--gold); opacity: .85; } .rule b { width: 6px; height: 6px; transform: rotate(45deg); background: var(--gold); }
@@ -53,9 +54,10 @@
   .in .rv { opacity: 1; transform: none; }
   .in .d1 { transition-delay: .1s } .in .d2 { transition-delay: .3s } .in .d3 { transition-delay: .5s } .in .d4 { transition-delay: .7s } .in .d5 { transition-delay: .9s }
 
-  .dategrid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 8px 0; width: 100%; }
-  .dategrid .side { font-family: 'Cinzel'; font-size: 11.5px; letter-spacing: .18em; color: var(--wine2); padding: 8px 0; border-top: 1px solid rgba(163,118,48,.6); border-bottom: 1px solid rgba(163,118,48,.6); }
-  .dategrid .dd { font-family: 'Cormorant Garamond'; font-weight: 600; font-size: 76px; line-height: .9; color: var(--wine); }
+  .dategrid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 12px; margin: 0; width: 100%; }
+  .dategrid .side { display: flex; align-items: center; justify-content: center; font-family: 'Cinzel'; font-weight: 600; font-size: 15px; letter-spacing: .14em; color: var(--wine); border-top: 1.5px solid var(--gold); border-bottom: 1.5px solid var(--gold); }
+  .dategrid .dd { font-family: 'Cormorant Garamond'; font-weight: 700; font-size: 104px; line-height: 1; height: 62px; display: flex; align-items: center; color: var(--wine); font-variant-numeric: lining-nums; }
+  .dategrid .dd span { display: block; transform: translateY(var(--ddy, 1.5px)); }
   .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; border: 1px solid var(--gold);
          background: linear-gradient(180deg, #7a1a2a, #5a0e1b); color: #f3dfb7; font-family: 'Cinzel'; font-size: 10.5px; letter-spacing: .18em; text-decoration: none;
          box-shadow: 0 5px 14px rgba(90,15,25,.3), inset 0 1px 0 rgba(255,220,170,.25); cursor: pointer; }
@@ -119,19 +121,19 @@
       <div class="bg card"></div>
       <div class="inner split">
         <img class="ganesha rv d1" src="assets/ganesha.png" alt="">
-        <div class="block">
+        <div class="block top">
           <div class="grp">
             <p class="event rv d1">A CELEBRATION<br>OF TOGETHERNESS</p>
             <p class="lead rv d2" style="font-size:17px;margin-top:10px">With love and happiness, we invite you<br>to join us for a special evening with<br>our dearest family and friends.</p>
           </div>
           <div class="grp">
             <div class="rule rv d2"><i></i><b></b><i></i></div>
-            <p class="name rv d3">Arvind</p>
+            <p class="name rv d3">Aarthi</p>
             <p class="amp rv d3">&amp;</p>
-            <p class="name rv d4">Aarthi</p>
+            <p class="name rv d4">Arvind</p>
             <div class="rule rv d4"><i></i><b></b><i></i></div>
           </div>
-          <p class="caps rv d5">Friday · 22 January 2027</p>
+          <p class="caps rv d5" style="font-weight:700;font-size:13.5px;color:var(--wine);letter-spacing:.16em">Friday · 22 January 2027</p>
         </div>
       </div>
       <div class="scrollcue"><span>SCROLL</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#84403c" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></div>
@@ -144,8 +146,8 @@
         <div class="block">
           <p class="heading rv d1" style="font-size:16px">SAVE THE DATE</p>
           <div class="grp">
-            <div class="dategrid rv d2"><span class="side">FRIDAY</span><span class="dd">22</span><span class="side">JANUARY</span></div>
-            <p class="caps rv d2" style="color:var(--wine);font-size:13px">2027</p>
+            <div class="dategrid rv d2"><span class="side">FRIDAY</span><span class="dd"><span>22</span></span><span class="side">JANUARY</span></div>
+            <p class="caps rv d2" style="color:var(--wine);font-size:16px;font-weight:700;margin-top:10px;letter-spacing:.3em">2027</p>
           </div>
           <div class="grp">
             <div class="rule rv d3"><i></i><b></b><i></i></div>
@@ -189,7 +191,7 @@
           </div>
           <div class="grp">
             <img class="rv d4" src="assets/seal.png" alt="" style="width:88px;filter:drop-shadow(0 5px 7px rgba(60,10,15,.3))">
-            <p class="caps rv d5" style="margin-top:10px;font-size:12.5px;color:var(--gold)">Arvind &amp; Aarthi</p>
+            <p class="caps rv d5" style="margin-top:10px;font-size:12.5px;color:var(--gold)">Aarthi &amp; Arvind</p>
           </div>
         </div>
       </div>
@@ -202,7 +204,7 @@
   <div class="env" id="env">
     <div class="flap l"></div><div class="flap r"></div><div class="flap b"></div><div class="flap t"></div>
     <div class="seal" id="seal"><div class="glow"></div><img src="assets/seal.png" alt="Open the invitation"></div>
-    <div class="hint"><div class="t1">Arvind <i>&amp;</i> Aarthi</div><div class="t2">TAP THE SEAL TO OPEN</div></div>
+    <div class="hint"><div class="t1">Aarthi <i>&amp;</i> Arvind</div><div class="t2">TAP THE SEAL TO OPEN</div></div>
   </div>
 </div>
 
@@ -271,7 +273,7 @@ function tick() { let d = Math.max(0, target - Date.now()); const dd = Math.floo
 tick(); setInterval(tick, 1000);
 
 (() => {
-  const title = 'Arvind & Aarthi – A Celebration of Togetherness', loc = 'Monteith Hall 1 & 2, Radisson Blu Hotel Chennai City Centre, Egmore, Chennai';
+  const title = 'Aarthi & Arvind – A Celebration of Togetherness', loc = 'Monteith Hall 1 & 2, Radisson Blu Hotel Chennai City Centre, Egmore, Chennai';
   const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   if (apple) { cal.href = 'assets/reception.ics'; }          // iOS opens .ics straight into Calendar ("Add All")
   else { cal.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title) +
